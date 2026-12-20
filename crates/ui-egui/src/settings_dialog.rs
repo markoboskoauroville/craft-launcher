@@ -353,6 +353,7 @@ impl LauncherUi {
         }
         context_card(ui, tl!("ArtCraft Launcher"), 0.0, |ui| {
             ui.label(format!("{} {}", tl!("Version"), env!("CARGO_PKG_VERSION")));
+            ui.label(artcraft_launcher_core::catalog::LAUNCHER_CREDIT);
             if let Some(platform) = self.platform {
                 ui.label(platform.label());
             }

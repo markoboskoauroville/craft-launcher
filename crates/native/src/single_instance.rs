@@ -49,9 +49,10 @@ use std::time::{Duration, Instant};
 
 use artcraft_launcher_core::version::{self, Version};
 
-const PORT: u16 = 47_413;
+// Fork: its own instance ports, so it and ArtCraft Launcher (47_413 / 47_414) never close each other.
+const PORT: u16 = 47_423;
 /// The port inside WSL, so a WSL launcher never holds the Windows launcher's [`PORT`].
-const WSL_PORT: u16 = 47_414;
+const WSL_PORT: u16 = 47_424;
 /// What launchers before the version handshake send (and still the answer to an unknown peer).
 const SHOW: &[u8] = b"artcraft-launcher:show";
 /// `hello <version> <nonce>`: a second start introduces itself with its version and client nonce.

@@ -29,7 +29,26 @@ pub fn has(lang: Lang, s: &str) -> bool {
 
 /// Translate an English UI string into the current language ([`tr`] with [`current`]).
 pub fn t(s: &str) -> &str {
-    tr(current(), s)
+    fork_name(tr(current(), s))
+}
+
+/// Fork: UI text names this launcher [`LAUNCHER_NAME`](artcraft_launcher_core::catalog::LAUNCHER_NAME), never "ArtCraft Launcher".
+fn fork_name(s: &str) -> &str {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock, PoisonError};
+    const OLD: &str = "ArtCraft Launcher";
+    if !s.contains(OLD) && !s.contains("The ArtCraft logo") {
+        return s;
+    }
+    static RENAMED: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
+    let mut renamed = RENAMED.get_or_init(Default::default).lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(done) = renamed.get(s) {
+        return *done;
+    }
+    let new = s.replace(OLD, artcraft_launcher_core::catalog::LAUNCHER_NAME).replace("The ArtCraft logo", "The logo");
+    let done: &'static str = Box::leak(new.into_boxed_str());
+    renamed.insert(s.to_string(), done);
+    done
 }
 
 /// Translate an English UI string; unknown strings come back unchanged.

@@ -12,7 +12,8 @@ pub struct Paths {
     pub cache: PathBuf,
 }
 
-const DIR: &str = if cfg!(any(target_os = "macos", target_os = "windows")) { "ArtCraft Launcher" } else { "artcraft-launcher" };
+// Fork: its own settings and cache, so it runs beside ArtCraft Launcher without both writing the same files.
+const DIR: &str = if cfg!(any(target_os = "macos", target_os = "windows")) { "Mantra Craft Launcher" } else { "mantra-craft-launcher" };
 
 impl Paths {
     pub fn new() -> Result<Self, String> {

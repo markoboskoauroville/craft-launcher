@@ -9,13 +9,13 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>ArtCraft Launcher</string>
+  <string>Mantra Craft Launcher</string>
   <key>CFBundleName</key>
-  <string>ArtCraft Launcher</string>
+  <string>Mantra Craft Launcher</string>
   <key>CFBundleExecutable</key>
-  <string>ArtCraft Launcher</string>
+  <string>Mantra Craft Launcher</string>
   <key>CFBundleIdentifier</key>
-  <string>ai.storyteller.artcraft-launcher</string>
+  <string>ai.mantra.craft-launcher</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundlePackageType</key>
@@ -31,7 +31,7 @@
   <key>ArtCraftLauncherBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>ArtCraft Launcher</string>
+  <string>Mantra Craft Launcher</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.utilities</string>
   <!-- Must match MACOSX_DEPLOYMENT_TARGET in package.sh. -->
@@ -44,6 +44,6 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © 2026 ArtCraft Team and the ArtCraft Launcher contributors. MIT OR Apache-2.0.</string>
+  <string>Based on ArtCraft Launcher by the ArtCraft team. Copyright © 2026 ArtCraft Team and the ArtCraft Launcher contributors. MIT OR Apache-2.0.</string>
 </dict>
 </plist>

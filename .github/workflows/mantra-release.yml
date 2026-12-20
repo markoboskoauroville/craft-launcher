@@ -1,0 +1,84 @@
+# Mantra Craft Launcher: follow upstream's releases. Daily, take storytold/craft-launcher's latest release tag, apply
+# our one fork commit on top of it, build the macOS DMG (ad-hoc signed: no Apple secrets here) and release it in this
+# fork under the same tag. A conflict opens an issue instead of forcing anything. See packaging/mantra/README.md.
+name: Mantra release
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if this fork already has the release (replaces its DMG)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: mantra-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: storytold/craft-launcher
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Upstream's latest release, and whether we have it
+        id: plan
+        run: |
+          tag=$(gh release view -R "$UPSTREAM" --json tagName -q .tagName)
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then have=1; else have=0; fi
+          echo "have=$have" >>"$GITHUB_OUTPUT"
+          echo "upstream $tag, this fork has it: $have"
+
+      - name: Apply our commit to upstream's release tag
+        if: steps.plan.outputs.have == '0' || inputs.force
+        run: |
+          tag=${{ steps.plan.outputs.tag }}
+          git remote add upstream "https://github.com/$UPSTREAM.git"
+          git fetch --quiet upstream main "refs/tags/$tag:refs/tags/$tag"
+          ours=$(git rev-list --reverse upstream/main..HEAD)
+          echo "fork commits: $ours"
+          git config user.name "mantra-release"; git config user.email "actions@users.noreply.github.com"
+          git checkout --quiet -b mantra-build "$tag"
+          if ! git cherry-pick $ours; then
+            git cherry-pick --abort || true
+            title="Fork commit no longer applies to upstream $tag"
+            if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q '.[].number')" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "The daily Mantra release could not apply our fork commit to storytold's $tag (conflict). Nothing was forced. Rebase main onto upstream/main by hand, fix the conflict, push. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            fi
+            exit 1
+          fi
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.plan.outputs.have == '0' || inputs.force
+
+      - name: Build the universal DMG (ad-hoc signed)
+        if: steps.plan.outputs.have == '0' || inputs.force
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          tag=${{ steps.plan.outputs.tag }}
+          ARTCRAFT_LAUNCHER_VERSION="${tag#v}" packaging/macos/package.sh --arch universal
+          ls -l dist/release
+
+      - name: Release
+        if: steps.plan.outputs.have == '0' || inputs.force
+        run: |
+          tag=${{ steps.plan.outputs.tag }}
+          notes="Mantra Craft Launcher ${tag}: storytold/craft-launcher ${tag} with our one fork commit (name, orange alpha icon, own update repo). Based on ArtCraft Launcher by the ArtCraft team. Ad-hoc signed: on the Mac it is signed locally with the 'Mantra Apps' identity."
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/release/*.dmg -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" dist/release/*.dmg -R "$GITHUB_REPOSITORY" --title "Mantra Craft Launcher $tag" --notes "$notes" --latest
+          fi

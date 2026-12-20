@@ -3282,6 +3282,8 @@ fn latest_for(
     force: bool,
     now: i64,
 ) -> (Option<LatestRelease>, Origin, Option<Source>) {
+    // Fork: the feed lists ArtCraft's launcher; this one's own release is on its own repo.
+    let feed = if app.id == LAUNCHER_ID { None } else { feed };
     let repo = feed_repo(feed, app);
     if fallback.trust_feed {
         match feed.map(|f| if pre { f.answer_prerelease(app, now) } else { f.answer(app, now) }) {

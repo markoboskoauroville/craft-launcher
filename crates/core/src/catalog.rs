@@ -191,14 +191,18 @@ pub const DISCORD_APP_URL: &str = "discord://-/invite/artcraft";
 /// `ArtCraft Launcher.app`). Not part of [`SUITE`].
 pub const LAUNCHER: CraftApp = app(
     "artcraft-launcher",
-    "ArtCraft Launcher",
+    LAUNCHER_NAME,
     "Installs and updates the Craft App Suite",
     [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
-    "storytold/craft-launcher",
+    LAUNCHER_REPO,
 );
 
-/// The launcher's own repo, checked so it can say when a newer launcher is out.
-pub const LAUNCHER_REPO: &str = "storytold/craft-launcher";
+/// Fork: this build's own name. ArtCraft's marks and name stay with ArtCraft (docs/brand/LICENSE-brand.txt).
+pub const LAUNCHER_NAME: &str = "Mantra Craft Launcher";
+/// Fork: the credit the brand licence allows, in plain text.
+pub const LAUNCHER_CREDIT: &str = "Based on ArtCraft Launcher by the ArtCraft team.";
+/// The launcher's own repo, checked so it can say when a newer launcher is out. Fork: our releases.
+pub const LAUNCHER_REPO: &str = "markoboskoauroville/craft-launcher";
 /// The launcher's own asset stem.
 pub const LAUNCHER_ID: &str = "artcraft-launcher";
 

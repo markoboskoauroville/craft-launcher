@@ -20,7 +20,7 @@ HERE="$ROOT/packaging/macos"
 PKG=artcraft-launcher          # cargo package and binary
 GATEWAY_PKG=artcraft-launcher-mcp # cargo package of the craft-ai-mcp gateway the launcher ships
 GATEWAY_BIN=craft-ai-mcp         # its binary, placed beside the launcher in Contents/MacOS
-APP_NAME="ArtCraft Launcher"   # display name: bundle, executable, icon, DMG volume
+APP_NAME="Mantra Craft Launcher" # fork: display name (crates/core/src/catalog.rs LAUNCHER_NAME): bundle, executable, icon, DMG volume
 
 ARCH=universal
 SKIP_BUILD=0
